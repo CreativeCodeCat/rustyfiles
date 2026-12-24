@@ -193,14 +193,45 @@ pub mod snip {
 }
 
 pub mod desktop_page {
+    use crate::settings::Settings;
     use gpui::*;
-    pub fn entries() -> Vec<()> { Vec::new() }
+
+    pub(crate) fn switch_of(_s: &Settings, _field: &str) -> Option<(bool, fn(&mut Settings, bool))> {
+        None
+    }
+
     pub fn page(_p: &crate::theme::Palette, _s: &crate::settings::Settings) -> Vec<AnyElement> { Vec::new() }
 }
 
 pub mod dock_page {
+    use crate::settings::Settings;
+    use crate::theme::Palette;
     use gpui::*;
-    pub fn entries() -> Vec<()> { Vec::new() }
+
+    pub(crate) fn mirror(_p: &Palette, _s: &Settings, _field: &str) -> Option<(AnyElement, Option<String>)> {
+        None
+    }
+
+    pub(crate) fn switch_of(_s: &Settings, _field: &str) -> Option<(bool, bool, fn(&mut Settings, bool))> {
+        None
+    }
+
+    pub(crate) fn merged_row_of(_field: &str) -> Option<(&'static str, Vec<&'static str>)> {
+        None
+    }
+
+    pub(crate) fn reset_field(_s: &Settings, _field: &str) -> Option<Settings> {
+        None
+    }
+
+    pub(crate) fn changed_rows(_s: &Settings) -> Vec<(&'static str, Option<String>, Option<String>, Vec<&'static str>)> {
+        Vec::new()
+    }
+
+    pub(crate) fn words_of(_field: &str, _s: &Settings) -> Option<Option<String>> {
+        None
+    }
+
     pub fn while_turkish(_body: impl Fn()) {}
     pub fn switch_on_for_shell(_cx: &mut App) {}
     pub(crate) fn draws_glass(_s: &crate::settings::Settings) -> bool { false }

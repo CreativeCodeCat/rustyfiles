@@ -839,9 +839,11 @@ pub(crate) fn row_of_id(id: &str) -> Option<(Sub, Option<String>)> {
     if id == "action:speed_test" {
         return Some((Sub::Diagnostics, None));
     }
+    #[cfg(windows)]
     if let Some(e) = crate::dock_page::entries().into_iter().find(|e| e.field == id) {
         return Some((e.section.sub(), Some(e.title.to_string())));
     }
+    #[cfg(windows)]
     if let Some(e) = crate::desktop_page::entries().into_iter().find(|e| e.field == id) {
         return Some((Sub::Desktop, Some(e.title.to_string())));
     }
@@ -10267,7 +10269,9 @@ mod placement_tests {
     #[test]
     fn every_id_opens_its_rows_page_with_its_title() {
         use crate::settings_nav::{Place, Sub};
+        #[cfg(windows)]
         let dock = crate::dock_page::entries();
+        #[cfg(windows)]
         let desktop = crate::desktop_page::entries();
         let mut resolved = 0;
         for place in crate::settings_spec::PLACEMENT {
@@ -10280,12 +10284,16 @@ mod placement_tests {
                 assert!(mark.is_some() && mark == title, "{addr}#{}: no title to mark", place.field);
             }
             // (the sub-page is the one that draws the row: its table's, or one whose reset lists the field)
-            let drawn = dock.iter().any(|e| e.field == place.field && e.section.sub() == sub)
-                || desktop.iter().any(|e| e.field == place.field && sub == Sub::Desktop)
-                || crate::settings_reset::fields_on(sub).contains(&place.field);
+            let drawn = crate::settings_reset::fields_on(sub).contains(&place.field);
+            #[cfg(windows)]
+            let drawn = drawn || dock.iter().any(|e| e.field == place.field && e.section.sub() == sub)
+                || desktop.iter().any(|e| e.field == place.field && sub == Sub::Desktop);
             assert!(drawn, "{} resolves to {sub:?}, which does not draw it", place.field);
         }
-        for f in crate::settings_spec::LABELS.iter().map(|l| l.0).chain(dock.iter().map(|e| e.field)).chain(desktop.iter().map(|e| e.field)) {
+        let fields = crate::settings_spec::LABELS.iter().map(|l| l.0);
+        #[cfg(windows)]
+        let fields = fields.chain(dock.iter().map(|e| e.field)).chain(desktop.iter().map(|e| e.field));
+        for f in fields {
             assert!(super::row_of_id(f).is_some(), "{f} has a row but its id does not resolve");
         }
         assert!(resolved > 250, "only {resolved} ids resolve");
